@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jira-mcp-server
+  labels:
+    app: jira-mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jira-mcp-server
+  template:
+    metadata:
+      labels:
+        app: jira-mcp-server
+    spec:
+      containers:
+      - name: jira-mcp-server
+        image: quay.io/dmartin/jira-demo-mcp-server:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 7002
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jira-mcp-server-service
+  labels:
+    app: jira-mcp-server
+spec:
+  selector:
+    app: jira-mcp-server
+  ports:
+  - port: 7002
+    targetPort: 7002
+    protocol: TCP
+  type: ClusterIP

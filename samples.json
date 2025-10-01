@@ -1,0 +1,107 @@
+{
+    "servers": {
+      "slack": {
+        "tools": {
+          "slack_post": {
+            "description": "Post a message into a Slack channel",
+            "params": {
+              "channel": "string",
+              "text": "string"
+            },
+            "example_call": {
+              "channel": "#ops",
+              "text": "Maintenance scheduled for Sat 22:00–23:00"
+            },
+            "example_response": {
+              "url_to_post": "https://slack.com/app_redirect?channel=C12345&p=1706784000.000100"
+            }
+          }
+        }
+      },
+      "servicenow": {
+        "tools": {
+          "change_create": {
+            "description": "Create a ServiceNow Change (CR)",
+            "params": {
+              "payload": "object"
+            },
+            "example_call": {
+              "payload": {
+                "title": "Patch pg-prod-01",
+                "window": "2025-10-05T22:00:00Z–2025-10-05T23:00:00Z",
+                "risk": "High",
+                "plan": "Apply DB vendor patch and restart"
+              }
+            },
+            "example_response": {
+              "change_id": "CHG0001234",
+              "url": "https://servicenow.example.com/change/CHG0001234"
+            }
+          }
+        }
+      },
+      "jira": {
+        "tools": {
+          "issue_create": {
+            "description": "Create a Jira issue (Epic, Task, Sub-task)",
+            "params": {
+              "payload": "object"
+            },
+            "example_call": {
+              "payload": {
+                "type": "Epic",
+                "summary": "Patch pg-prod-01 for CVE-2025-1234",
+                "description": "Database patch rollout and app compatibility tasks",
+                "assignee": "david.martin"
+              }
+            },
+            "example_response": {
+              "issue_id": "JIRA-9876",
+              "url": "https://jira.example.com/browse/JIRA-9876"
+            }
+          }
+        }
+      },
+      "statuspage": {
+        "tools": {
+          "statuspage_schedule": {
+            "description": "Schedule customer-facing maintenance window",
+            "params": {
+              "timestamp_from": "string (ISO 8601)",
+              "timestamp_to": "string (ISO 8601)",
+              "message": "string"
+            },
+            "example_call": {
+              "timestamp_from": "2025-10-05T22:00:00Z",
+              "timestamp_to": "2025-10-05T23:00:00Z",
+              "message": "Database maintenance impacting login services"
+            },
+            "example_response": {
+              "maintenance_id": "23",
+              "url": "https://status.example.com/scheduled-maintenance/23"
+            }
+          },
+          "statuspage_update_schedule": {
+            "description": "Update an existing maintenance window",
+            "params": {
+              "maintenance_id": "string",
+              "timestamp_from": "string (ISO 8601)",
+              "timestamp_to": "string (ISO 8601)",
+              "message": "string"
+            },
+            "example_call": {
+              "maintenance_id": "23",
+              "timestamp_from": "2025-10-05T23:00:00Z",
+              "timestamp_to": "2025-10-06T00:00:00Z",
+              "message": "Database maintenance rescheduled forward by 1 hour"
+            },
+            "example_response": {
+              "maintenance_id": "23",
+              "url": "https://status.example.com/scheduled-maintenance/23"
+            }
+          }
+        }
+      }
+    }
+  }
+  

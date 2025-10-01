@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: servicenow-mcp-server
+  labels:
+    app: servicenow-mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: servicenow-mcp-server
+  template:
+    metadata:
+      labels:
+        app: servicenow-mcp-server
+    spec:
+      containers:
+      - name: servicenow-mcp-server
+        image: quay.io/dmartin/servicenow-demo-mcp-server:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 7001
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: servicenow-mcp-server-service
+  labels:
+    app: servicenow-mcp-server
+spec:
+  selector:
+    app: servicenow-mcp-server
+  ports:
+  - port: 7001
+    targetPort: 7001
+    protocol: TCP
+  type: ClusterIP

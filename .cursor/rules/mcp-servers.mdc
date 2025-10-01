@@ -1,0 +1,87 @@
+---
+alwaysApply: true
+---
+
+# MCP Server Development Rules
+
+## Project Structure
+- One `main.go` file per server directory
+- Each server runs on a different port (7000, 7001, 7002, 7003)
+- Use [samples.json](mdc:samples.json) as the source of truth for tool definitions and responses
+- Keep everything simple and hardcoded - this is for demo/mocking purposes only
+
+## Go Code Patterns
+
+### Imports
+Always include these standard imports:
+```go
+import (
+    "context"
+    "encoding/json"
+    "log"
+    "github.com/mark3labs/mcp-go/mcp"
+    "github.com/mark3labs/mcp-go/server"
+)
+```
+
+### Server Setup
+Use this pattern for all MCP servers:
+```go
+func main() {
+    // Create server
+    s := server.NewMCPServer("Server Name", "1.0.0")
+    
+    // Add tools with proper parameters
+    s.AddTool(
+        mcp.NewTool("tool_name", 
+            mcp.WithDescription("Tool description"),
+            mcp.WithString("param_name", mcp.Description("Parameter description"), mcp.Required()),
+        ),
+        func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+            // Hardcoded response
+            response := ResponseStruct{Field: "hardcoded_value"}
+            responseJSON, _ := json.Marshal(response)
+            return mcp.NewToolResultText(string(responseJSON)), nil
+        },
+    )
+    
+    // Start HTTP server
+    httpServer := server.NewStreamableHTTPServer(s)
+    log.Printf("Server listening on :PORT/mcp")
+    if err := httpServer.Start(":PORT"); err != nil {
+        log.Fatalf("Server error: %v", err)
+    }
+}
+```
+
+## Tool Definition Rules
+- Use `mcp.WithString()` for string parameters
+- Use `mcp.WithObject()` for complex payload objects
+- Always mark parameters as `mcp.Required()`
+- Include descriptive parameter descriptions
+- Match parameter names exactly with [samples.json](mdc:samples.json)
+
+## Response Patterns
+- Always return hardcoded responses from [samples.json](mdc:samples.json)
+- Use JSON marshaling for structured responses
+- Return `mcp.NewToolResultText()` with JSON string
+- No error handling for demo purposes - keep it simple
+
+## HTTP Transport
+- Use `server.NewStreamableHTTPServer()` for HTTP transport
+- Each server on different port: 7000, 7001, 7002, 7003
+- Endpoint is always `/mcp`
+- Use `log.Printf()` for startup messages
+
+## Hardcoding Guidelines
+- All responses should be hardcoded from [samples.json](mdc:samples.json)
+- No environment variables or configuration files
+- No database connections or external API calls
+- Keep everything inline and simple
+- This is for demo/mocking only - not production code
+
+## File Organization
+- One `main.go` per server directory
+- One `go.mod` per server directory
+- Use [start-servers.sh](mdc:start-servers.sh) to run all servers together
+- No tests, no README files, no additional documentation

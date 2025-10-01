@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: statuspage-mcp-server
+  labels:
+    app: statuspage-mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: statuspage-mcp-server
+  template:
+    metadata:
+      labels:
+        app: statuspage-mcp-server
+    spec:
+      containers:
+      - name: statuspage-mcp-server
+        image: quay.io/dmartin/statuspage-demo-mcp-server:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 7003
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: statuspage-mcp-server-service
+  labels:
+    app: statuspage-mcp-server
+spec:
+  selector:
+    app: statuspage-mcp-server
+  ports:
+  - port: 7003
+    targetPort: 7003
+    protocol: TCP
+  type: ClusterIP
